@@ -1,0 +1,167 @@
+<!-- src/app/pages/home/home.page.html -->
+
+<ion-header>
+  <ion-toolbar class="header-toolbar">
+    <ion-title>
+      <ion-icon name="storefront" class="title-icon"></ion-icon>
+      Tienda Virtual
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="logout()" class="header-btn">
+        <ion-icon slot="icon-only" name="log-out-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="gradient-bg">
+  <div class="home-container">
+    <!-- Banner con avatar grande -->
+    <div class="welcome-banner">
+      <div class="welcome-content">
+        <!-- ===== AVATAR GRANDE A LA IZQUIERDA ===== -->
+        <div class="avatar-large" (click)="goToProfile()">
+          <img *ngIf="avatarUrl" [src]="avatarUrl" alt="Avatar">
+          <ion-icon *ngIf="!avatarUrl" name="person-circle-outline"></ion-icon>
+        </div>
+        <div class="welcome-text">
+          <h2>¡Hola, {{ user?.display_name || 'Usuario' }}! 👋</h2>
+          <p>Hoy es un buen día para vender</p>
+        </div>
+      </div>
+      <div class="date-badge">
+        <ion-icon name="calendar-outline"></ion-icon>
+        <span>{{ today | date:'dd/MM/yyyy' }}</span>
+      </div>
+    </div>
+
+    <!-- Dashboard Cards -->
+    <div class="dashboard-grid">
+      <div class="card" (click)="goToSales()">
+        <div class="card-icon primary">
+          <ion-icon name="cash-outline"></ion-icon>
+        </div>
+        <div class="card-content">
+          <span class="card-label">Ventas de Hoy</span>
+          <span class="card-value">S/ {{ todaySales | number:'1.2-2' }}</span>
+        </div>
+      </div>
+
+      <div class="card" (click)="goToSales()">
+        <div class="card-icon secondary">
+          <ion-icon name="trending-up-outline"></ion-icon>
+        </div>
+        <div class="card-content">
+          <span class="card-label">Ventas Semana</span>
+          <span class="card-value">S/ {{ weeklySales | number:'1.2-2' }}</span>
+        </div>
+      </div>
+
+      <div class="card" (click)="goToSales()">
+        <div class="card-icon tertiary">
+          <ion-icon name="receipt-outline"></ion-icon>
+        </div>
+        <div class="card-content">
+          <span class="card-label">Total Ventas</span>
+          <span class="card-value">{{ totalSales }}</span>
+        </div>
+      </div>
+
+      <div class="card" (click)="goToClientes()">
+        <div class="card-icon success">
+          <ion-icon name="people-outline"></ion-icon>
+        </div>
+        <div class="card-content">
+          <span class="card-label">Clientes</span>
+          <span class="card-value">{{ totalCustomers }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="actions-section">
+      <ion-button expand="block" class="main-action" (click)="goToNewSale()">
+        <ion-icon slot="start" name="add-circle-outline"></ion-icon>
+        Nueva Venta
+      </ion-button>
+
+      <div class="action-grid">
+        <div class="action-item" (click)="goToProducts()">
+          <ion-icon name="cube-outline"></ion-icon>
+          <span>Productos</span>
+        </div>
+        <div class="action-item" (click)="goToSales()">
+          <ion-icon name="list-outline"></ion-icon>
+          <span>Ventas</span>
+        </div>
+        <div class="action-item" (click)="goToReports()">
+          <ion-icon name="bar-chart-outline"></ion-icon>
+          <span>Reportes</span>
+        </div>
+        <div class="action-item" (click)="goToClientes()">
+          <ion-icon name="people-outline"></ion-icon>
+          <span>Clientes</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Sales -->
+    <div class="recent-section">
+      <div class="section-header">
+        <h3>Ventas Recientes</h3>
+        <ion-button fill="clear" (click)="goToSales()" class="view-all">
+          Ver todas
+          <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
+        </ion-button>
+      </div>
+
+      <div class="sales-list">
+        <div *ngIf="isLoading" class="loading-container">
+          <ion-spinner name="crescent"></ion-spinner>
+          <p>Cargando ventas...</p>
+        </div>
+
+        <div *ngFor="let sale of recentSales" class="sale-item" (click)="goToSales()">
+          <div class="sale-info">
+            <span class="sale-number">{{ sale.sale_number }}</span>
+            <span class="sale-status" [style.background]="sale.status === 'completed' ? '#4CAF50' : '#FFC107'">
+              {{ sale.status === 'completed' ? 'Completada' : 'Pendiente' }}
+            </span>
+          </div>
+          <div class="sale-customer">
+            <ion-icon name="person-outline"></ion-icon>
+            {{ sale.customer_name || 'Cliente general' }}
+          </div>
+          <div class="sale-date">
+            <ion-icon name="time-outline"></ion-icon>
+            {{ sale.created_at | date:'dd/MM/yyyy HH:mm' }}
+          </div>
+          <div class="sale-footer">
+            <span class="sale-items">{{ (sale.items || []).length }} productos</span>
+            <span class="sale-amount">S/ {{ sale.total | number:'1.2-2' }}</span>
+          </div>
+        </div>
+
+        <div *ngIf="!isLoading && recentSales.length === 0" class="empty-state">
+          <ion-icon name="receipt-outline"></ion-icon>
+          <p>No hay ventas recientes</p>
+          <ion-button fill="clear" (click)="goToNewSale()" class="empty-btn">
+            <ion-icon slot="start" name="add-circle-outline"></ion-icon>
+            Registrar primera venta
+          </ion-button>
+        </div>
+      </div>
+
+      <div *ngIf="recentSales.length > 0" class="summary-card">
+        <div class="summary-row">
+          <span>Total Ventas:</span>
+          <span class="summary-value">{{ totalSales }}</span>
+        </div>
+        <div class="summary-row">
+          <span>Total Recaudado:</span>
+          <span class="summary-value primary">S/ {{ todaySales + weeklySales | number:'1.2-2' }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</ion-content>

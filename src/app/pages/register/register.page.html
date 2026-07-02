@@ -1,0 +1,112 @@
+<!-- src/app/pages/register/register.page.html -->
+
+<ion-content class="gradient-bg">
+  <div class="register-container">
+    <div class="logo-section">
+      <h1 class="welcome-title">Crear Cuenta</h1>
+      <p class="welcome-subtitle">Regístrate para comenzar</p>
+    </div>
+
+    <div class="form-card">
+      <div class="input-group">
+        <ion-icon name="person-outline" class="input-icon"></ion-icon>
+        <ion-input
+          [(ngModel)]="displayName"
+          type="text"
+          placeholder="Tu nombre completo"
+          label="Nombre completo"
+          labelPlacement="floating"
+          class="custom-input"
+        ></ion-input>
+      </div>
+
+      <div class="input-group">
+        <ion-icon name="mail-outline" class="input-icon"></ion-icon>
+        <ion-input
+          [(ngModel)]="email"
+          type="email"
+          placeholder="tu@email.com"
+          label="Correo electrónico"
+          labelPlacement="floating"
+          class="custom-input"
+        ></ion-input>
+      </div>
+
+      <div class="input-group">
+        <ion-icon name="call-outline" class="input-icon"></ion-icon>
+        <ion-input
+          [(ngModel)]="phone"
+          type="tel"
+          placeholder="999 999 999"
+          label="Teléfono (opcional)"
+          labelPlacement="floating"
+          class="custom-input"
+        ></ion-input>
+      </div>
+
+      <div class="input-group">
+        <ion-icon name="lock-closed-outline" class="input-icon"></ion-icon>
+        <ion-input
+          [(ngModel)]="password"
+          [type]="showPassword ? 'text' : 'password'"
+          placeholder="Mínimo 6 caracteres"
+          label="Contraseña"
+          labelPlacement="floating"
+          class="custom-input"
+        ></ion-input>
+        <ion-icon 
+          [name]="showPassword ? 'eye-off-outline' : 'eye-outline'" 
+          class="password-toggle"
+          (click)="togglePassword()"
+        ></ion-icon>
+      </div>
+
+      <div class="input-group">
+        <ion-icon name="lock-closed-outline" class="input-icon"></ion-icon>
+        <ion-input
+          [(ngModel)]="confirmPassword"
+          [type]="showConfirmPassword ? 'text' : 'password'"
+          placeholder="Repite tu contraseña"
+          label="Confirmar contraseña"
+          labelPlacement="floating"
+          class="custom-input"
+        ></ion-input>
+        <ion-icon 
+          [name]="showConfirmPassword ? 'eye-off-outline' : 'eye-outline'" 
+          class="password-toggle"
+          (click)="toggleConfirmPassword()"
+        ></ion-icon>
+      </div>
+
+      <div class="terms-group">
+        <ion-checkbox 
+          [(ngModel)]="termsAccepted"
+          class="terms-checkbox"
+          mode="md"
+        ></ion-checkbox>
+        <span class="terms-text">
+          Acepto los <strong>términos y condiciones</strong>
+        </span>
+      </div>
+
+      <ion-button 
+        expand="block" 
+        (click)="onRegister()" 
+        [disabled]="isLoading"
+        class="register-button"
+      >
+        <ion-spinner *ngIf="isLoading" name="crescent"></ion-spinner>
+        <span *ngIf="!isLoading">Registrarse</span>
+      </ion-button>
+
+      <div class="links">
+        <ion-text class="link-text" (click)="goToLogin()">¿Ya tienes cuenta? Inicia sesión</ion-text>
+      </div>
+    </div>
+
+    <div *ngIf="errorMessage" class="error-message">
+      <ion-icon name="alert-circle-outline"></ion-icon>
+      <span>{{ errorMessage }}</span>
+    </div>
+  </div>
+</ion-content>

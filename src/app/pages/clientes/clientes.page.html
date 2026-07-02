@@ -1,0 +1,65 @@
+<!-- src/app/pages/clientes/clientes.page.html -->
+
+<ion-header>
+  <ion-toolbar class="header-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Clientes</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="gradient-bg">
+  <div class="clientes-container">
+    <!-- Loading -->
+    <div *ngIf="isLoading" class="loading-container">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Cargando clientes...</p>
+    </div>
+    <!-- Lista de clientes -->
+    <div *ngIf="!isLoading" class="clientes-list">
+      <!-- Contador -->
+      <div class="counter-card">
+        <ion-icon name="people-outline"></ion-icon>
+        <span>{{ clientes.length }} clientes</span>
+      </div>
+
+      <div *ngIf="clientes.length > 0; else noClientes">
+        <div *ngFor="let cliente of clientes" class="cliente-card">
+          <div class="cliente-avatar">
+            <img [src]="cliente.avatar" [alt]="cliente.name">
+          </div>
+          
+          <div class="cliente-info">
+            <h3>{{ cliente.name }}</h3>
+            <p>
+              <ion-icon name="call-outline"></ion-icon>
+              {{ cliente.phone || 'Sin teléfono' }}
+            </p>
+            <p>
+              <ion-icon name="mail-outline"></ion-icon>
+              {{ cliente.email || 'Sin email' }}
+            </p>
+            <div class="cliente-stats">
+              <span class="stat">
+                <ion-icon name="cart-outline"></ion-icon>
+                {{ cliente.purchases }} compras
+              </span>
+              <span class="stat total">
+                S/ {{ cliente.totalSpent | number:'1.2-2' }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <ng-template #noClientes>
+        <div class="empty-state">
+          <ion-icon name="people-outline"></ion-icon>
+          <p>No hay clientes registrados</p>
+          <p class="subtext">Los clientes aparecerán cuando registres ventas</p>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</ion-content>

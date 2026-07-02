@@ -1,0 +1,95 @@
+<!-- src/app/pages/products/products.page.html -->
+
+<ion-header>
+  <ion-toolbar class="header-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home" text="Regresar" color="light"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Productos</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="addProduct()">
+        <ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  
+  <ion-toolbar class="search-toolbar">
+    <ion-searchbar
+      [(ngModel)]="searchQuery"
+      (ionInput)="searchProducts()"
+      placeholder="Buscar productos..."
+      animated
+      class="custom-search"
+    ></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="gradient-bg">
+  <div class="products-container">
+    <!-- Categorías -->
+    <div class="category-filters">
+      <span *ngFor="let category of categories" 
+            class="category-chip"
+            [class.active]="selectedCategory === category"
+            (click)="filterByCategory(category)">
+        {{ category }}
+      </span>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="isLoading" class="loading-container">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Cargando productos...</p>
+    </div>
+
+    <!-- Lista de productos -->
+    <div *ngIf="!isLoading" class="products-list">
+      <div *ngIf="filteredProducts.length > 0; else noProducts">
+        <div *ngFor="let product of filteredProducts" class="product-item">
+          <div class="product-avatar">
+            <img *ngIf="product.image_url" [src]="product.image_url" [alt]="product.name">
+            <ion-icon *ngIf="!product.image_url" name="image-outline"></ion-icon>
+          </div>
+          
+          <div class="product-info">
+            <div class="product-header">
+              <span class="product-name">{{ product.name }}</span>
+              <span class="stock-badge" [style.background]="getStockColor(product.stock)">
+                {{ getStockLabel(product.stock) }}
+              </span>
+            </div>
+            <div class="product-meta">
+              <span class="product-category">{{ product.category }}</span>
+              <span class="product-stock">Stock: {{ product.stock }}</span>
+            </div>
+            <div class="product-price">S/ {{ product.price | number:'1.2-2' }}</div>
+          </div>
+          
+          <div class="product-actions">
+            <ion-button fill="clear" (click)="deleteProduct(product)" class="delete-btn">
+              <ion-icon name="trash-outline" color="danger"></ion-icon>
+            </ion-button>
+          </div>
+        </div>
+      </div>
+
+      <ng-template #noProducts>
+        <div class="empty-state">
+          <ion-icon name="cube-outline"></ion-icon>
+          <p>No hay productos disponibles</p>
+          <ion-button fill="clear" (click)="addProduct()" class="empty-btn">
+            <ion-icon slot="start" name="add-circle-outline"></ion-icon>
+            Agregar primer producto
+          </ion-button>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+
+  <!-- FAB Button -->
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button (click)="addProduct()" class="fab-btn">
+      <ion-icon name="add-outline"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

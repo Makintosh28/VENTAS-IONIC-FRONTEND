@@ -1,0 +1,207 @@
+/* src/global.scss */
+
+/* Estilos globales - Asegurar que los textos sean visibles */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Roboto', 'Helvetica Neue', sans-serif;
+  background: #000000;
+  color: #FFFFFF;
+}
+
+/* Asegurar que los inputs tengan texto visible */
+ion-input {
+  --color: #FFFFFF !important;
+}
+
+ion-input::placeholder {
+  color: #666666 !important;
+}
+
+ion-label {
+  color: #B0BEC5 !important;
+}
+
+ion-item {
+  --color: #FFFFFF !important;
+}
+
+/* Utilidades */
+.text-white { color: #FFFFFF; }
+.text-primary { color: #2196F3; }
+.text-gray { color: #B0BEC5; }
+.text-dark-gray { color: #666666; }
+.bg-black { background: #000000; }
+.bg-dark { background: #1A1A1A; }
+.bg-primary { background: #2196F3; }
+
+/* Animaciones */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* Scrollbar personalizado */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1A1A1A;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #333333;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #2196F3;
+}
+
+/* Responsive utilities */
+@media (max-width: 480px) {
+  .hide-mobile {
+    display: none !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .hide-desktop {
+    display: none !important;
+  }
+}
+/* src/global.scss - AGREGAR AL FINAL */
+
+/* ===== MODAL DE PRODUCTOS - COLORES FORZADOS ===== */
+
+/* Fondo del modal */
+ion-modal {
+  --background: #0D0D2B !important;
+}
+
+ion-modal .modal-wrapper {
+  --background: #0D0D2B !important;
+}
+
+ion-modal ion-content {
+  --background: #0D0D2B !important;
+  background: #0D0D2B !important;
+}
+
+/* Productos */
+ion-modal .modal-product {
+  background: #1A1A3E !important;
+  border: 1px solid #2A2A5A !important;
+  border-radius: 12px !important;
+  padding: 16px 18px !important;
+  margin-bottom: 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 16px !important;
+  cursor: pointer !important;
+}
+
+ion-modal .modal-product:hover {
+  background: #2A2A5A !important;
+}
+
+/* Textos - FORZADOS A SER BLANCOS */
+ion-modal .product-name,
+ion-modal .product-name * {
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+  font-size: 16px !important;
+  background: transparent !important;
+}
+
+ion-modal .product-category,
+ion-modal .product-category * {
+  color: #AAB0C5 !important;
+  font-size: 13px !important;
+  background: transparent !important;
+}
+
+ion-modal .product-price,
+ion-modal .product-price * {
+  color: #4FC3F7 !important;
+  font-weight: 700 !important;
+  font-size: 18px !important;
+  background: transparent !important;
+}
+
+ion-modal .add-badge {
+  background: #2196F3 !important;
+  color: #FFFFFF !important;
+  padding: 8px 18px !important;
+  border-radius: 20px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+
+/* Forzar todos los textos dentro del modal a ser blancos */
+ion-modal ion-content * {
+  color: inherit;
+}
+
+ion-modal ion-content div {
+  color: #FFFFFF;
+}
+/* src/global.scss - AGREGAR AL FINAL */
+
+/* ===== MODAL DE PRODUCTOS - COLORES FUERTES ===== */
+/* src/global.scss - AGREGAR AL FINAL */
+
+/* ===== MODAL DE PRODUCTOS ===== */
+ion-modal {
+  --background: #0D0D2B;
+}
+
+ion-modal .modal-wrapper {
+  --background: #0D0D2B;
+}
+
+ion-modal ion-content {
+  --background: #0D0D2B !important;
+  background: #0D0D2B !important;
+}
+
+ion-modal ion-item {
+  --background: #1A1A3E !important;
+  --color: #FFFFFF !important;
+}
+
+ion-modal ion-item:hover {
+  --background: #2A2A5A !important;
+}
+
+ion-modal ion-label {
+  color: #FFFFFF !important;
+}
+
+ion-modal ion-label h2 {
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+}
+
+ion-modal ion-label p {
+  color: #AAB0C5 !important;
+}
+
+ion-modal ion-badge {
+  --background: #2196F3 !important;
+  color: #FFFFFF !important;
+}

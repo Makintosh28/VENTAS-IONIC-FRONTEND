@@ -1,0 +1,238 @@
+/* src/app/pages/products/products.page.scss */
+
+.gradient-bg {
+  --background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+}
+
+.header-toolbar {
+  --background: rgba(0, 0, 0, 0.6);
+  --color: #FFFFFF;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.search-toolbar {
+  --background: rgba(0, 0, 0, 0.4);
+  --padding-start: 12px;
+  --padding-end: 12px;
+  --min-height: 56px;
+}
+
+.custom-search {
+  --background: rgba(255, 255, 255, 0.06);
+  --color: #FFFFFF;
+  --placeholder-color: #666666;
+  --border-radius: 12px;
+  --box-shadow: none;
+}
+
+.products-container {
+  padding: 12px 16px 80px 16px;
+}
+
+.category-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 4px 0;
+}
+
+.category-chip {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  padding: 6px 16px;
+  color: #B0BEC5;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.category-chip:hover {
+  background: rgba(33, 150, 243, 0.1);
+}
+
+.category-chip.active {
+  background: #2196F3;
+  color: #FFFFFF;
+  border-color: #2196F3;
+  box-shadow: 0 4px 16px rgba(33, 150, 243, 0.3);
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+}
+
+.loading-container ion-spinner {
+  width: 48px;
+  height: 48px;
+  color: #2196F3;
+}
+
+.loading-container p {
+  color: #B0BEC5;
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.products-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.product-item {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.product-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.product-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.product-avatar ion-icon {
+  font-size: 28px;
+  color: #444444;
+}
+
+.product-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.product-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.product-name {
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.stock-badge {
+  font-size: 10px;
+  padding: 2px 10px;
+  border-radius: 12px;
+  color: #FFFFFF;
+  font-weight: 500;
+}
+
+.product-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.product-category {
+  background: rgba(255, 255, 255, 0.06);
+  color: #B0BEC5;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.product-stock {
+  color: #666666;
+  font-size: 12px;
+}
+
+.product-price {
+  color: #2196F3;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.product-actions .delete-btn {
+  --color: #666666;
+  --padding-start: 4px;
+  --padding-end: 4px;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+}
+
+.empty-state ion-icon {
+  font-size: 64px;
+  color: #333333;
+  margin-bottom: 16px;
+}
+
+.empty-state p {
+  font-size: 18px;
+  color: #B0BEC5;
+  margin-bottom: 16px;
+}
+
+.empty-btn {
+  --color: #2196F3;
+  font-weight: 500;
+  text-transform: none;
+}
+
+.fab-btn {
+  --background: linear-gradient(135deg, #2196F3, #1565C0);
+  --background-activated: #1976D2;
+  --box-shadow: 0 4px 24px rgba(33, 150, 243, 0.4);
+  margin-bottom: 16px;
+  margin-right: 16px;
+}
+
+@media (max-width: 480px) {
+  .product-item {
+    padding: 12px;
+  }
+  
+  .product-avatar {
+    width: 48px;
+    height: 48px;
+  }
+  
+  .product-name {
+    font-size: 13px;
+  }
+  
+  .product-price {
+    font-size: 16px;
+  }
+}

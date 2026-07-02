@@ -1,0 +1,207 @@
+<!-- src/app/pages/reports/reports.page.html -->
+
+<ion-header>
+  <ion-toolbar class="header-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Reportes</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="gradient-bg">
+  <div class="reports-container">
+    <!-- Selector de tipo -->
+    <div class="report-selector">
+      <div class="selector-option" 
+           [class.active]="reportType === 'sales'"
+           (click)="changeReportType('sales')">
+        <ion-icon name="cash-outline"></ion-icon>
+        <span>Ventas</span>
+      </div>
+      <div class="selector-option"
+           [class.active]="reportType === 'products'"
+           (click)="changeReportType('products')">
+        <ion-icon name="cube-outline"></ion-icon>
+        <span>Productos</span>
+      </div>
+      <div class="selector-option"
+           [class.active]="reportType === 'customers'"
+           (click)="changeReportType('customers')">
+        <ion-icon name="people-outline"></ion-icon>
+        <span>Clientes</span>
+      </div>
+    </div>
+
+    <!-- Filtro de fecha -->
+    <div class="date-filter">
+      <ion-icon name="calendar-outline" class="filter-icon"></ion-icon>
+      <span class="filter-label">Desde:</span>
+      <input type="date" [(ngModel)]="dateRange.start" (change)="filterByDate()" class="date-input">
+      <span class="filter-label">Hasta:</span>
+      <input type="date" [(ngModel)]="dateRange.end" (change)="filterByDate()" class="date-input">
+      <ion-button fill="clear" (click)="resetDateFilter()" class="reset-btn">
+        <ion-icon name="refresh-outline"></ion-icon>
+      </ion-button>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="isLoading" class="loading-container">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Cargando datos...</p>
+    </div>
+
+    <!-- REPORTE DE VENTAS -->
+    <div *ngIf="!isLoading && reportType === 'sales'">
+      <div class="summary-cards">
+        <div class="summary-card">
+          <div class="card-icon primary">
+            <ion-icon name="cash-outline"></ion-icon>
+          </div>
+          <div class="card-info">
+            <span class="card-label">Total Recaudado</span>
+            <span class="card-value">S/ {{ totalRevenue | number:'1.2-2' }}</span>
+          </div>
+        </div>
+        <div class="summary-card">
+          <div class="card-icon secondary">
+            <ion-icon name="cart-outline"></ion-icon>
+          </div>
+          <div class="card-info">
+            <span class="card-label">Total Ventas</span>
+            <span class="card-value">{{ totalSales }}</span>
+          </div>
+        </div>
+        <div class="summary-card">
+          <div class="card-icon tertiary">
+            <ion-icon name="trending-up-outline"></ion-icon>
+          </div>
+          <div class="card-info">
+            <span class="card-label">Promedio por Venta</span>
+            <span class="card-value">S/ {{ averageSale | number:'1.2-2' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <ion-icon name="bar-chart-outline"></ion-icon>
+          <span>Ventas Mensuales</span>
+        </div>
+        <div class="chart-container">
+          <canvas #salesChart></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <ion-icon name="stats-chart-outline"></ion-icon>
+          <span>Ventas por Día</span>
+        </div>
+        <div class="day-sales">
+          <div *ngFor="let day of salesByDay" class="day-bar">
+            <div class="bar" [style.height.%]="(day.sales / 22) * 100"></div>
+            <span class="day-label">{{ day.day }}</span>
+            <span class="day-value">{{ day.sales }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <ion-icon name="trophy-outline"></ion-icon>
+          <span>Productos más Vendidos</span>
+        </div>
+        <div class="top-products">
+          <div *ngFor="let product of topProducts; let i = index" class="product-rank">
+            <span class="rank">#{{ i + 1 }}</span>
+            <span class="product-name">{{ product.name }}</span>
+            <span class="product-meta">{{ product.quantity }} uds</span>
+            <span class="product-revenue">S/ {{ product.revenue | number:'1.2-2' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORTE DE PRODUCTOS -->
+    <div *ngIf="!isLoading && reportType === 'products'">
+      <div class="chart-card">
+        <div class="chart-header">
+          <ion-icon name="pie-chart-outline"></ion-icon>
+          <span>Distribución de Productos</span>
+        </div>
+        <div class="chart-container">
+          <canvas #productsChart></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <ion-icon name="cube-outline"></ion-icon>
+          <span>Stock por Categoría</span>
+        </div>
+        <div class="stock-list">
+          <div *ngFor="let category of ['Camisas', 'Pantalones', 'Vestidos', 'Zapatos', 'Accesorios']" class="stock-item">
+            <span class="category-name">{{ category }}</span>
+            <span class="stock-value">{{ getStockForCategory(category) }} unidades</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORTE DE CLIENTES -->
+    <div *ngIf="!isLoading && reportType === 'customers'">
+      <div class="summary-cards">
+        <div class="summary-card">
+          <div class="card-icon primary">
+            <ion-icon name="people-outline"></ion-icon>
+          </div>
+          <div class="card-info">
+            <span class="card-label">Total Clientes</span>
+            <span class="card-value">45</span>
+          </div>
+        </div>
+        <div class="summary-card">
+          <div class="card-icon secondary">
+            <ion-icon name="trending-up-outline"></ion-icon>
+          </div>
+          <div class="card-info">
+            <span class="card-label">Clientes Activos</span>
+            <span class="card-value">32</span>
+          </div>
+        </div>
+        <div class="summary-card">
+          <div class="card-icon tertiary">
+            <ion-icon name="cash-outline"></ion-icon>
+          </div>
+          <div class="card-info">
+            <span class="card-label">Gasto Promedio</span>
+            <span class="card-value">S/ 280.00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <ion-icon name="trophy-outline"></ion-icon>
+          <span>Top Clientes</span>
+        </div>
+        <div class="customer-list">
+          <div *ngFor="let customer of [
+            { name: 'Juan Pérez', purchases: 12, total: 1250 },
+            { name: 'María García', purchases: 10, total: 980 },
+            { name: 'Carlos López', purchases: 8, total: 750 },
+            { name: 'Ana Martínez', purchases: 7, total: 620 },
+            { name: 'Pedro Sánchez', purchases: 6, total: 540 }
+          ]" class="customer-item">
+            <div class="customer-info">
+              <span class="customer-name">{{ customer.name }}</span>
+              <span class="customer-purchases">{{ customer.purchases }} compras</span>
+            </div>
+            <span class="customer-total">S/ {{ customer.total | number:'1.2-2' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ion-content>

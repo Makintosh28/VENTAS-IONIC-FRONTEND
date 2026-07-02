@@ -1,0 +1,400 @@
+<!-- src/app/pages/sales/sales.page.html -->
+
+<ion-header>
+  <ion-toolbar class="header-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ viewMode === 'list' ? 'Ventas' : 'Nueva Venta' }}</ion-title>
+    <ion-buttons slot="end" *ngIf="viewMode === 'list'">
+      <ion-button (click)="switchToCreate()">
+        <ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-buttons slot="end" *ngIf="viewMode === 'create'">
+      <ion-button (click)="switchToList()">
+        <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="gradient-bg">
+  <!-- ===== VISTA LISTA ===== -->
+  <div *ngIf="viewMode === 'list'" class="sales-container">
+    <!-- Filtros -->
+    <div class="filters-section">
+      <div class="filter-group">
+        <span class="filter-label">Estado:</span>
+        <div class="status-filters">
+          <span class="filter-chip" [class.active]="selectedStatus === ''" (click)="filterByStatus('')">Todas</span>
+          <span class="filter-chip" [class.active]="selectedStatus === 'completed'" (click)="filterByStatus('completed')">Completadas</span>
+          <span class="filter-chip" [class.active]="selectedStatus === 'pending'" (click)="filterByStatus('pending')">Pendientes</span>
+          <span class="filter-chip" [class.active]="selectedStatus === 'cancelled'" (click)="filterByStatus('cancelled')">Canceladas</span>
+        </div>
+      </div>
+      
+      <div class="filter-group">
+        <span class="filter-label">Fecha:</span>
+        <input type="date" [(ngModel)]="filterDate" (change)="filterByDate(filterDate)" class="date-input">
+        <ion-button *ngIf="filterDate" fill="clear" (click)="filterDate = ''; filterByDate('')" class="clear-btn">
+          <ion-icon name="close-circle-outline"></ion-icon>
+        </ion-button>
+      </div>
+    </div>
+
+    <!-- Lista de ventas -->
+    <div *ngIf="isLoading" class="loading-container">
+      <ion-spinner name="crescent"></ion-spinner>
+      <p>Cargando ventas...</p>
+    </div>
+
+    <div *ngIf="!isLoading" class="sales-list">
+      <div *ngIf="filteredSales.length > 0; else noSales">
+        <div *ngFor="let sale of filteredSales" class="sale-card" (click)="viewSale(sale)">
+          <div class="sale-header">
+            <span class="sale-number">{{ sale.sale_number }}</span>
+            <span class="sale-status" [style.background]="getStatusColor(sale.status)">
+              {{ getStatusLabel(sale.status) }}
+            </span>
+          </div>
+          <div class="sale-details">
+            <span class="sale-customer">
+              <ion-icon name="person-outline"></ion-icon>
+              {{ sale.customer_name || 'Cliente general' }}
+            </span>
+            <span class="sale-date">
+              <ion-icon name="time-outline"></ion-icon>
+              {{ sale.created_at | date:'dd/MM/yyyy HH:mm' }}
+            </span>
+          </div>
+          <div class="sale-footer">
+            <span class="sale-items">{{ (sale.items || []).length }} productos</span>
+            <span class="sale-total">S/ {{ sale.total | number:'1.2-2' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <ng-template #noSales>
+        <div class="empty-state">
+          <ion-icon name="receipt-outline"></ion-icon>
+          <p>No hay ventas registradas</p>
+          <ion-button fill="clear" (click)="switchToCreate()" class="empty-btn">
+            <ion-icon slot="start" name="add-circle-outline"></ion-icon>
+            Registrar primera venta
+          </ion-button>
+        </div>
+      </ng-template>
+    </div>
+
+    <!-- Resumen -->
+    <div *ngIf="filteredSales.length > 0" class="summary-card">
+      <div class="summary-row">
+        <span>Total Ventas:</span>
+        <span class="summary-value">{{ totalSalesCount }}</span>
+      </div>
+      <div class="summary-row">
+        <span>Total Recaudado:</span>
+        <span class="summary-value primary">S/ {{ totalRevenue | number:'1.2-2' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== VISTA CREAR ===== -->
+  <div *ngIf="viewMode === 'create'" class="create-sale-container">
+    <!-- Productos -->
+    <div class="section-card">
+      <div class="section-header">
+        <h3>
+          <ion-icon name="cube-outline"></ion-icon>
+          Productos
+        </h3>
+        <span class="item-count">{{ saleItems.length }}</span>
+      </div>
+      
+      <ion-button expand="block" fill="outline" (click)="openModal()" class="add-product-btn">
+        <ion-icon slot="start" name="add-circle-outline"></ion-icon>
+        Agregar Producto
+      </ion-button>
+
+      <div *ngIf="saleItems.length > 0; else noItems" class="items-list">
+        <div *ngFor="let item of saleItems; let i = index" class="item-card">
+          <div class="item-info">
+            <span class="item-name">{{ item.product_name }}</span>
+            <span class="item-price">S/ {{ item.unit_price | number:'1.2-2' }}</span>
+          </div>
+          <div class="item-controls">
+            <div class="qty-controls">
+              <ion-button fill="clear" (click)="updateQuantity(i, item.quantity - 1)" class="qty-btn">
+                <ion-icon name="remove-outline"></ion-icon>
+              </ion-button>
+              <span class="qty-display">{{ item.quantity }}</span>
+              <ion-button fill="clear" (click)="updateQuantity(i, item.quantity + 1)" class="qty-btn">
+                <ion-icon name="add-outline"></ion-icon>
+              </ion-button>
+            </div>
+            <span class="item-total">S/ {{ item.total | number:'1.2-2' }}</span>
+            <ion-button fill="clear" color="danger" (click)="removeItem(i)" class="remove-btn">
+              <ion-icon name="trash-outline"></ion-icon>
+            </ion-button>
+          </div>
+        </div>
+      </div>
+
+      <ng-template #noItems>
+        <div class="no-items">
+          <ion-icon name="bag-handle-outline"></ion-icon>
+          <p>No hay productos agregados</p>
+        </div>
+      </ng-template>
+    </div>
+
+    <!-- Resumen -->
+    <div class="section-card summary-card">
+      <div class="summary-line">
+        <span>Subtotal</span>
+        <span>S/ {{ getSubtotal() | number:'1.2-2' }}</span>
+      </div>
+      <div class="summary-line">
+        <span>IGV (18%)</span>
+        <span>S/ {{ getTax() | number:'1.2-2' }}</span>
+      </div>
+      <div class="summary-line discount">
+        <span>Descuento</span>
+        <span>-S/ {{ discount | number:'1.2-2' }}</span>
+      </div>
+      <div class="summary-divider"></div>
+      <div class="summary-line total">
+        <span><strong>TOTAL</strong></span>
+        <span><strong>S/ {{ getTotal() | number:'1.2-2' }}</strong></span>
+      </div>
+    </div>
+
+    <!-- Formulario -->
+    <div class="section-card form-card">
+      <div class="input-group">
+        <ion-icon name="person-outline" class="input-icon"></ion-icon>
+        <ion-input
+          [(ngModel)]="customerName"
+          type="text"
+          placeholder="Nombre del cliente"
+          label="Cliente"
+          labelPlacement="floating"
+          class="custom-input"
+        ></ion-input>
+      </div>
+
+      <div class="input-group">
+        <ion-icon name="call-outline" class="input-icon"></ion-icon>
+        <ion-input
+          [(ngModel)]="customerPhone"
+          type="tel"
+          placeholder="999 999 999"
+          label="Teléfono"
+          labelPlacement="floating"
+          class="custom-input"
+        ></ion-input>
+      </div>
+
+      <div class="input-group">
+        <ion-icon name="mail-outline" class="input-icon"></ion-icon>
+        <ion-input
+          [(ngModel)]="customerEmail"
+          type="email"
+          placeholder="cliente@email.com"
+          label="Email"
+          labelPlacement="floating"
+          class="custom-input"
+        ></ion-input>
+      </div>
+
+      <div class="input-group">
+        <ion-icon name="card-outline" class="input-icon"></ion-icon>
+        <ion-select 
+          [(ngModel)]="paymentMethod" 
+          placeholder="Seleccionar método"
+          label="Método de pago"
+          labelPlacement="floating"
+          class="custom-select"
+        >
+          <ion-select-option *ngFor="let method of paymentMethods" [value]="method.value">
+            {{ method.label }}
+          </ion-select-option>
+        </ion-select>
+      </div>
+
+      <div class="input-group">
+        <ion-icon name="pricetag-outline" class="input-icon"></ion-icon>
+        <ion-input
+          [(ngModel)]="discount"
+          type="number"
+          placeholder="0.00"
+          label="Descuento (S/)"
+          labelPlacement="floating"
+          class="custom-input"
+        ></ion-input>
+      </div>
+
+      <div class="input-group">
+        <ion-icon name="document-text-outline" class="input-icon"></ion-icon>
+        <ion-textarea
+          [(ngModel)]="notes"
+          placeholder="Observaciones de la venta"
+          label="Notas"
+          labelPlacement="floating"
+          class="custom-textarea"
+        ></ion-textarea>
+      </div>
+
+      <ion-button 
+        expand="block" 
+        class="save-btn"
+        (click)="createSale()"
+        [disabled]="isCreating || saleItems.length === 0">
+        <ion-spinner *ngIf="isCreating" name="crescent"></ion-spinner>
+        <ion-icon *ngIf="!isCreating" slot="start" name="checkmark-circle-outline"></ion-icon>
+        <span *ngIf="!isCreating">Registrar Venta</span>
+        <span *ngIf="isCreating">Registrando...</span>
+      </ion-button>
+    </div>
+  </div>
+</ion-content>
+
+<!-- Botón para abrir el modal -->
+<ion-button expand="block" fill="outline" (click)="openModal()" class="add-product-btn">
+  <ion-icon slot="start" name="add-circle-outline"></ion-icon>
+  Agregar Producto
+</ion-button>
+
+<!-- ===== MODAL CON DIV ===== -->
+<div *ngIf="showProductModal" style="
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.9);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+">
+  
+  <!-- Header -->
+  <div style="
+    background: #1a1a2e;
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #333;
+    flex-shrink: 0;
+  ">
+    <h2 style="color: #FFFFFF; margin: 0; font-size: 20px;">Seleccionar Producto</h2>
+    <ion-button (click)="showProductModal = false" style="--color: #FFFFFF;">
+      <ion-icon slot="icon-only" name="close-outline" style="font-size: 28px;"></ion-icon>
+    </ion-button>
+  </div>
+  
+  <!-- Search -->
+  <div style="
+    background: #1a1a2e;
+    padding: 12px 16px;
+    border-bottom: 1px solid #333;
+    flex-shrink: 0;
+  ">
+    <ion-searchbar
+      [(ngModel)]="searchQuery"
+      (ionInput)="searchProducts()"
+      placeholder="Buscar productos..."
+      animated
+      style="
+        --background: #2a2a4a;
+        --color: #FFFFFF;
+        --placeholder-color: #8888AA;
+        --border-radius: 12px;
+      "
+    ></ion-searchbar>
+  </div>
+  
+  <!-- Lista de productos -->
+  <div style="
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 16px;
+    background: #0D0D2B;
+  ">
+    <!-- CONTADOR -->
+    <div style="
+      background: #1A1A3E;
+      padding: 10px 16px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      border: 1px solid #2A2A5A;
+    ">
+      <p style="color: #4FC3F7; margin: 0; font-size: 14px; font-weight: 600;">
+        📦 {{ filteredProducts.length }} productos disponibles
+      </p>
+    </div>
+
+    <!-- PRODUCTOS -->
+    <div *ngIf="filteredProducts.length > 0; else noProducts">
+      <div 
+        *ngFor="let product of filteredProducts" 
+        (click)="addProductToSale(product)"
+        style="
+          background: #1A1A3E;
+          border: 1px solid #2A2A5A;
+          border-radius: 12px;
+          padding: 14px 16px;
+          margin-bottom: 8px;
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          cursor: pointer;
+        "
+      >
+        <!-- Avatar -->
+        <div style="
+          width: 48px;
+          height: 48px;
+          border-radius: 10px;
+          background: #2A2A5A;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+        ">
+          <ion-icon *ngIf="!product.image_url" name="image-outline" style="font-size: 24px; color: #6666AA;"></ion-icon>
+        </div>
+        
+        <!-- Info -->
+        <div style="flex: 1; min-width: 0;">
+          <div style="color: #FFFFFF; font-weight: 700; font-size: 16px;">{{ product.name }}</div>
+          <div style="color: #AAB0C5; font-size: 13px; margin-top: 2px;">{{ product.category }} | Stock: {{ product.stock }}</div>
+          <div style="color: #4FC3F7; font-weight: 700; font-size: 18px; margin-top: 4px;">S/ {{ product.price | number:'1.2-2' }}</div>
+        </div>
+        
+        <!-- Botón -->
+        <div style="
+          background: #2196F3;
+          color: #FFFFFF;
+          font-size: 12px;
+          font-weight: 700;
+          padding: 6px 16px;
+          border-radius: 20px;
+          flex-shrink: 0;
+        ">
+          AGREGAR
+        </div>
+      </div>
+    </div>
+
+    <ng-template #noProducts>
+      <div style="text-align: center; padding: 60px 20px;">
+        <ion-icon name="cube-outline" style="font-size: 64px; color: #333355;"></ion-icon>
+        <p style="color: #8888AA; font-size: 18px; margin-top: 12px;">No se encontraron productos</p>
+      </div>
+    </ng-template>
+  </div>
+</div>

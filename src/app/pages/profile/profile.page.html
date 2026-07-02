@@ -1,0 +1,92 @@
+<!-- src/app/pages/profile/profile.page.html -->
+
+<ion-header>
+  <ion-toolbar class="header-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Mi Perfil</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="gradient-bg">
+  <div class="profile-container">
+    <!-- Avatar con botón para cambiar foto -->
+    <div class="avatar-section">
+      <div class="avatar-wrapper">
+        <div class="avatar-placeholder">
+          <img *ngIf="avatarUrl" [src]="avatarUrl" alt="Avatar">
+          <ion-icon *ngIf="!avatarUrl" name="person-circle-outline"></ion-icon>
+        </div>
+        <ion-button fill="clear" class="camera-btn" (click)="changeProfilePhoto()">
+          <ion-icon name="camera-outline"></ion-icon>
+        </ion-button>
+      </div>
+      <h2>{{ user?.display_name || 'Usuario' }}</h2>
+      <p class="user-email">{{ user?.email }}</p>
+      <span class="user-role" [class.admin]="user?.role === 'admin'">
+        {{ user?.role === 'admin' ? 'Administrador' : 'Usuario' }}
+      </span>
+    </div>
+
+    <!-- Formulario -->
+    <div class="form-card">
+      <div class="input-group">
+        <ion-icon name="person-outline" class="input-icon"></ion-icon>
+        <ion-input
+          [(ngModel)]="displayName"
+          type="text"
+          placeholder="Tu nombre completo"
+          label="Nombre completo"
+          labelPlacement="floating"
+          class="custom-input"
+        ></ion-input>
+      </div>
+
+      <div class="input-group">
+        <ion-icon name="mail-outline" class="input-icon"></ion-icon>
+        <ion-input
+          [value]="user?.email"
+          type="email"
+          placeholder="tu@email.com"
+          label="Correo electrónico"
+          labelPlacement="floating"
+          class="custom-input"
+          disabled
+        ></ion-input>
+      </div>
+
+      <div class="input-group">
+        <ion-icon name="call-outline" class="input-icon"></ion-icon>
+        <ion-input
+          [(ngModel)]="phone"
+          type="tel"
+          placeholder="999 999 999"
+          label="Teléfono"
+          labelPlacement="floating"
+          class="custom-input"
+        ></ion-input>
+      </div>
+
+      <ion-button 
+        expand="block" 
+        class="save-btn"
+        (click)="updateProfile()"
+        [disabled]="isLoading">
+        <ion-spinner *ngIf="isLoading" name="crescent"></ion-spinner>
+        <ion-icon *ngIf="!isLoading" slot="start" name="save-outline"></ion-icon>
+        <span *ngIf="!isLoading">Guardar Cambios</span>
+      </ion-button>
+    </div>
+
+    <!-- Logout -->
+    <ion-button 
+      expand="block" 
+      fill="outline" 
+      class="logout-btn"
+      (click)="logout()">
+      <ion-icon slot="start" name="log-out-outline"></ion-icon>
+      Cerrar Sesión
+    </ion-button>
+  </div>
+</ion-content>

@@ -1,0 +1,184 @@
+/* src/app/pages/clientes/clientes.page.scss */
+
+.gradient-bg {
+  --background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+}
+
+.header-toolbar {
+  --background: rgba(0, 0, 0, 0.6);
+  --color: #FFFFFF;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.clientes-container {
+  padding: 16px;
+  padding-bottom: 80px;
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+}
+
+.loading-container ion-spinner {
+  width: 48px;
+  height: 48px;
+  color: #2196F3;
+}
+
+.loading-container p {
+  color: #B0BEC5;
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.counter-card {
+  background: linear-gradient(135deg, rgba(33, 150, 243, 0.15), rgba(21, 101, 192, 0.15));
+  border: 1px solid rgba(33, 150, 243, 0.1);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.counter-card ion-icon {
+  font-size: 28px;
+  color: #2196F3;
+}
+
+.counter-card span {
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.clientes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cliente-card {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  transition: all 0.3s ease;
+}
+
+.cliente-card:active {
+  transform: scale(0.98);
+  background: rgba(33, 150, 243, 0.08);
+}
+
+.cliente-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid rgba(33, 150, 243, 0.3);
+  flex-shrink: 0;
+}
+
+.cliente-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cliente-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.cliente-info h3 {
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 4px 0;
+}
+
+.cliente-info p {
+  color: #B0BEC5;
+  font-size: 13px;
+  margin: 2px 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cliente-info p ion-icon {
+  font-size: 14px;
+  color: #666;
+}
+
+.cliente-stats {
+  display: flex;
+  gap: 16px;
+  margin-top: 6px;
+}
+
+.cliente-stats .stat {
+  color: #B0BEC5;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cliente-stats .stat.total {
+  color: #2196F3;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+}
+
+.empty-state ion-icon {
+  font-size: 64px;
+  color: #333333;
+  margin-bottom: 16px;
+}
+
+.empty-state p {
+  color: #B0BEC5;
+  font-size: 18px;
+  margin: 0;
+}
+
+.empty-state .subtext {
+  color: #666666;
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+@media (max-width: 480px) {
+  .cliente-card {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .cliente-stats {
+    justify-content: center;
+  }
+}

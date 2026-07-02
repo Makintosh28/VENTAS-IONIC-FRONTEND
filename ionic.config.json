@@ -1,0 +1,7 @@
+{
+  "name": "tienda-virtual-app",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
